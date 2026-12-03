@@ -3,14 +3,26 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-  ROWS: 50,
-  COLS: 50,
+  ROWS: 65,
+  COLS: 13,
   PARTICLE_SIZE: 4,
   SPACING: 8,
   STIFFNESS: 0.9,
-  GRAVITY: 0.5,
+  GRAVITY: 0.6,
   FRICTION: 0.01,
   BOUNCE: 0.1
+};
+
+// Configuration for language sprite sheets
+const LANGUAGE_CONFIG = {
+  EMOJIS: Array.from("😀😃😄😁😆🥹😅😂🤣🥲☺️😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😋😋😛😝😜🤪🤨🧐🤓😎🥸🤩🥳🙂‍↕️😏😒🙂‍↔️😞😔😟😕🙁☹️😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😶‍🌫️😱😨😰😥😓🤗🤔🫣🤭🫢🫡🤫🫠🤥😶🫥😐🫤😑🫨😬🙄😯😦😧😮😲🥱🫩😴🤤😪😮‍💨😵😵‍💫🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿🤡💩💀☠️👻😺😼😾🎃🙀😽🫶👏🤲👍🙌🫰🤞✌️👅💋🙏🖕🖕🖕👌🐶🐱🐭🐰🦊🐻🐼🐻‍❄️🐨🐯🐮🐷🐽🐸🐵🙈🙊🦋🪼🐳🐘🐖🐈🦦🐿️🦥🐾🍏🍏🍏🍋🍋🍋🍋‍🟩🍎🍐🍌🍊🍉🍇🍓🫐🍈🍒🍑🥭🍍🥝🥥🍅🍆🥑🥥🫛🌽🍠🥔🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🦴🍖🌭🍔🍟🍕🥪🌮🥗🫕🫙🍝🥘🍜🍲🍛🍣🍱🥟🦪🍤🍚🍥🍧🍡🍦🍨🍰🎂🍬🧁🥧🍮🍭🍿🍩🍫🍪🥛☕️🍯🥛☕️🍼🧃🥤🧋🍵🍶🥃🍺🍻🍹🥂🍸🥂🥂🥂🧉🍾🧊🥄🍴🍽️🥣🥢🧂💡💡💡💰💰💰🩸🩸🩸🩷❤️🧡💛💚🩵💙💜🖤🩶🤍🤎💔❤️‍🔥❤️‍🩹❣️💕💞💓💗💖💘💝♈️"),
+  SYMBOLS: Array.from("+-*=÷×≠≈≡≤≥∞@#!~$%^&∑∏∫∂∇√∛∜∝∴∵?><|{}[]()"),
+  ENGLISH: Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"),
+  CHINESE: Array.from("这是一个测试文本"),
+  JAPANESE: Array.from("これはテストテキストです"),
+  KOREAN: Array.from("이것은테스트텍스트입니다"),
+  ARABIC: Array.from("هذا نص اختبار"),
+  RUSSIAN: Array.from("Этотестовыйтекст")
 };
 
 // Configuration for wind forces
@@ -34,13 +46,14 @@ const DRAG_CONFIG = {
 
 // Global variables
 let engine;
-let cloth;
+let cloths = [];
 let mouseConstraints = [];
 let draggedParticles = new Set();
 let lastMousePos = { x: 0, y: 0 };
 let initialGrabOffsets = new Map();
 
-// Language Sprite Sheet
+// Language Sprite Sheets
+let sheetsNum = 8;
 let englishSheet;
 let jiaguwenSheet;
 let nvshuSheet;
@@ -50,7 +63,7 @@ let spanishSheet;
 let russianSheet;
 let hindiSheet;
 
-
+// Letters for Cloth Display
 
 
 // p5.js setup function
@@ -60,21 +73,91 @@ async function setup() {
   engine = Engine.create();
   engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
+  // load all sheet images
+  englishSheet = await loadImage("assets/images/englishLetters.jpg");
+  jiaguwenSheet = await loadImage("assets/images/jiaguwenLetters.jpg");
+  nvshuSheet = await loadImage("assets/images/nvshuLetters.jpg");
+  koreanSheet1 = await loadImage("assets/images/koreanLetters1.jpg");
+  koreanSheet2 = await loadImage("assets/images/koreanLetters2.jpg");
+  spanishSheet = await loadImage("assets/images/spanishLetters.jpg");
+  russianSheet = await loadImage("assets/images/russianLetters.jpg");
+  hindiSheet = await loadImage("assets/images/hindiLetters.jpg");
   // Calculate cloth dimensions
-  const clothWidth = (CLOTH_CONFIG.COLS - 1) * CLOTH_CONFIG.SPACING;
-  const clothHeight = (CLOTH_CONFIG.ROWS - 1) * CLOTH_CONFIG.SPACING;
+  const clothWidth = width / sheetsNum;
+  const clothHeight = height;
 
   // Position cloth at (0,0)
   const clothX = 0;
   const clothY = 0;
 
-  // Create cloth
-  cloth = new Cloth(
+  // Create cloths
+  emojiCloth = new Cloth(
     clothX,
     clothY,
     CLOTH_CONFIG.ROWS,
-    CLOTH_CONFIG.COLS
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.EMOJIS
+
   );
+  symbolCloth = new Cloth(
+    clothX + clothWidth,
+    clothY,
+    CLOTH_CONFIG.ROWS,
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.SYMBOLS
+  );
+  englishCloth = new Cloth(
+    clothX + 2 * clothWidth,
+    clothY,
+    CLOTH_CONFIG.ROWS,
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.ENGLISH
+  );
+  chineseCloth = new Cloth(
+    clothX + 3 * clothWidth,
+    clothY,
+    CLOTH_CONFIG.ROWS,
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.CHINESE
+  );
+  japaneseCloth = new Cloth(
+    clothX + 4 * clothWidth,
+    clothY,
+    CLOTH_CONFIG.ROWS,
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.JAPANESE
+  );
+  koreanCloth = new Cloth(
+    clothX + 5 * clothWidth,
+    clothY,
+    CLOTH_CONFIG.ROWS,
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.KOREAN
+  );
+  arabicCloth = new Cloth(
+    clothX + 6 * clothWidth,
+    clothY,
+    CLOTH_CONFIG.ROWS,
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.ARABIC
+  );
+  russianCloth = new Cloth(
+    clothX + 7 * clothWidth,
+    clothY,
+    CLOTH_CONFIG.ROWS,
+    CLOTH_CONFIG.COLS,
+    LANGUAGE_CONFIG.RUSSIAN
+  );
+
+  // Store cloths
+  cloths.push(emojiCloth);
+  cloths.push(symbolCloth);
+  cloths.push(englishCloth);
+  cloths.push(chineseCloth);
+  cloths.push(japaneseCloth);
+  cloths.push(koreanCloth);
+  cloths.push(arabicCloth);
+  cloths.push(russianCloth);
 }
 
 
@@ -84,25 +167,29 @@ function draw() {
 
   Engine.update(engine);
 
-  // Draw the cloth
-  cloth.show();
+  for (let cloth of cloths) {
+    // Draw the cloths
+    cloth.display();
 
-  // Check keyboard inputs for wind forces
-  if (keyIsDown(RIGHT_ARROW)) {
-    cloth.applyDirectionalWind('right');
+    // Check keyboard inputs for wind forces
+    if (keyIsDown(RIGHT_ARROW)) {
+      cloth.applyDirectionalWind('right');
+    }
+
+    if (keyIsDown(LEFT_ARROW)) {
+      cloth.applyDirectionalWind('left');
+    }
+
+    if (keyIsDown(UP_ARROW)) {
+      cloth.applyDirectionalWind('up');
+    }
+
+    if (keyIsDown(DOWN_ARROW)) {
+      cloth.applyDirectionalWind('down');
+    }
   }
 
-  if (keyIsDown(LEFT_ARROW)) {
-    cloth.applyDirectionalWind('left');
-  }
 
-  if (keyIsDown(UP_ARROW)) {
-    cloth.applyDirectionalWind('up');
-  }
-
-  if (keyIsDown(DOWN_ARROW)) {
-    cloth.applyDirectionalWind('down');
-  }
 
   // Visualize grab area when mouse is pressed
   if (mouseIsPressed) {
@@ -126,16 +213,16 @@ function draw() {
 // Class representing the cloth simulation
 class Cloth {
 
-  constructor(x, y, rows, cols) {
+  constructor(x, y, rows, cols, letters) {
 
     this.rows = rows;
     this.cols = cols;
     this.particles = [];
-    // Generate random letters for every cell
     this.randomLetters = [];
+    this.letters = letters;
 
     for (let i = 0; i < (cols - 1) * (rows - 1); i++) {
-      this.randomLetters[i] = floor(random(26));
+      this.randomLetters[i] = floor(random(this.letters.length));
     }
     // Create grid of particles
     for (let i = 0; i < cols; i++) {
@@ -274,11 +361,10 @@ class Cloth {
 
 
   // Draw cloth mesh
-  show() {
+  display() {
     textSize(8);
     noStroke();
 
-    let letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
     for (let i = 0; i < this.cols - 1; i++) {
       for (let j = 0; j < this.rows - 1; j++) {
@@ -294,8 +380,7 @@ class Cloth {
 
         // Generate a random letter for each cell
         let index = (i * (this.rows - 1) + j);
-        let letter = letters.charAt(this.randomLetters[index]);
-
+        let letter = this.letters[this.randomLetters[index]];
         // Check if cell is being dragged
         let isGrabbed =
           draggedParticles.has(this.particles[i][j]) ||
@@ -320,35 +405,37 @@ function mousePressed() {
   // Array for particles within grab radius
   let grabbableParticles = [];
 
-  // Scan all cloth particles
-  for (let i = 0; i < cloth.cols; i++) {
+  // Scan all particles
+  for (let cloth of cloths) {
+    for (let i = 0; i < cloth.cols; i++) {
 
-    for (let j = 0; j < cloth.rows; j++) {
+      for (let j = 0; j < cloth.rows; j++) {
 
-      let particle = cloth.particles[i][j];
+        let particle = cloth.particles[i][j];
 
-      if (!particle.isStatic) {
+        if (!particle.isStatic) {
 
-        let d = dist(
-          mouseX,
-          mouseY,
-          particle.position.x,
-          particle.position.y
-        );
+          let d = dist(
+            mouseX,
+            mouseY,
+            particle.position.x,
+            particle.position.y
+          );
 
-        if (d < DRAG_CONFIG.GRAB_RADIUS) {
+          if (d < DRAG_CONFIG.GRAB_RADIUS) {
 
-          grabbableParticles.push({
+            grabbableParticles.push({
 
-            particle: particle,
-            distance: d,
+              particle: particle,
+              distance: d,
 
-            offset: {
-              x: particle.position.x - mouseX,
-              y: particle.position.y - mouseY
-            }
+              offset: {
+                x: particle.position.x - mouseX,
+                y: particle.position.y - mouseY
+              }
 
-          });
+            });
+          }
         }
       }
     }
@@ -450,10 +537,10 @@ function mouseDragged() {
 
       if (particleDistance > MAX_DISTANCE) {
 
-        let scale = MAX_DISTANCE / particleDistance;
+        let particleScale = MAX_DISTANCE / particleDistance;
 
-        targetX = particle.position.x + dx * scale;
-        targetY = particle.position.y + dy * scale;
+        targetX = particle.position.x + dx * particleScale;
+        targetY = particle.position.y + dy * particleScale;
 
       }
 
@@ -471,8 +558,7 @@ function mouseDragged() {
         particle.position.y
       );
 
-      let scaleFactor =
-        1 - (d / DRAG_CONFIG.GRAB_RADIUS);
+      let scaleFactor = 1;
 
       Body.setVelocity(particle, {
 
