@@ -8,7 +8,7 @@ const CLOTH_CONFIG = {
   PARTICLE_SIZE: 4,
   SPACING: 8,
   STIFFNESS: 0.9,
-  GRAVITY: 0.6,
+  GRAVITY: 0.5,
   FRICTION: 0.01,
   BOUNCE: 0.1
 };
@@ -189,18 +189,6 @@ function draw() {
     }
   }
 
-
-
-  // Visualize grab area when mouse is pressed
-  if (mouseIsPressed) {
-    noFill();
-    stroke(255, 100, 100, 100);
-    circle(
-      mouseX,
-      mouseY,
-      DRAG_CONFIG.GRAB_RADIUS * 2
-    );
-  }
 
   // Update last mouse position
   lastMousePos = {
