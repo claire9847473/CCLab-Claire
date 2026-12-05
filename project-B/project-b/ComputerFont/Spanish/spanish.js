@@ -7,7 +7,7 @@ const CLOTH_CONFIG = {
     COLS: 100,
     PARTICLE_SIZE: 4,
     SPACING: 8,
-    STIFFNESS: 0.9,
+    STIFFNESS: 0.3,
     GRAVITY: 0,
     FRICTION: 0.01,
     BOUNCE: 0.1
@@ -15,14 +15,7 @@ const CLOTH_CONFIG = {
 
 // Configuration for language sprite sheets
 const LANGUAGE_CONFIG = {
-    EMOJIS: Array.from("😀😃😄😁😆🥹😅😂🤣🥲☺️😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😋😋😛😝😜🤪🤨🧐🤓😎🥸🤩🥳🙂‍↕️😏😒🙂‍↔️😞😔😟😕🙁☹️😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😶‍🌫️😱😨😰😥😓🤗🤔🫣🤭🫢🫡🤫🫠🤥😶🫥😐🫤😑🫨😬🙄😯😦😧😮😲🥱🫩😴🤤😪😮‍💨😵😵‍💫🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿🤡💩💀☠️👻😺😼😾🎃🙀😽🫶👏🤲👍🙌🫰🤞✌️👅💋🙏🖕🖕🖕👌🐶🐱🐭🐰🦊🐻🐼🐻‍❄️🐨🐯🐮🐷🐽🐸🐵🙈🙊🦋🪼🐳🐘🐖🐈🦦🐿️🦥🐾🍏🍏🍏🍋🍋🍋🍋‍🟩🍎🍐🍌🍊🍉🍇🍓🫐🍈🍒🍑🥭🍍🥝🥥🍅🍆🥑🥥🫛🌽🍠🥔🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🦴🍖🌭🍔🍟🍕🥪🌮🥗🫕🫙🍝🥘🍜🍲🍛🍣🍱🥟🦪🍤🍚🍥🍧🍡🍦🍨🍰🎂🍬🧁🥧🍮🍭🍿🍩🍫🍪🥛☕️🍯🥛☕️🍼🧃🥤🧋🍵🍶🥃🍺🍻🍹🥂🍸🥂🥂🥂🧉🍾🧊🥄🍴🍽️🥣🥢🧂💡💡💡💰💰💰🩸🩸🩸🩷❤️🧡💛💚🩵💙💜🖤🩶🤍🤎💔❤️‍🔥❤️‍🩹❣️💕💞💓💗💖💘💝♈️"),
-    SYMBOLS: Array.from("+-*=÷×≠≈≡≤≥∞@#!~$%^&∑∏∫∂∇√∛∜∝∴∵?><|{}[]()"),
-    ENGLISH: Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"),
-    CHINESE: Array.from("这是一个测试文本"),
-    JAPANESE: Array.from("これはテストテキストです"),
-    KOREAN: Array.from("이것은테스트텍스트입니다"),
-    ARABIC: Array.from("هذا نص اختبار"),
-    RUSSIAN: Array.from("Этотестовыйтекст")
+    SPANISH: Array.from("abcdefghijklmnñopqrstuvwxyzáéíóúü¡¿")
 };
 
 // Configuration for wind forces
@@ -52,17 +45,6 @@ let draggedParticles = new Set();
 let lastMousePos = { x: 0, y: 0 };
 let initialGrabOffsets = new Map();
 
-// Language Sprite Sheets
-let sheetsNum = 1;
-let englishSheet;
-let jiaguwenSheet;
-let nvshuSheet;
-let koreanSheet1;
-let koreanSheet2;
-let spanishSheet;
-let russianSheet;
-let hindiSheet;
-
 // Global variables for the clock
 let longHand = 200;
 let shortHand = 100;
@@ -70,8 +52,6 @@ let angle1 = - Math.PI / 2;
 let angle2 = 0;
 let shortHandSpeed = 0.01;
 let longHandSpeed = 40;
-
-// Letters for Cloth Display
 
 
 // p5.js setup function
@@ -81,90 +61,24 @@ async function setup() {
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
-    // load all sheet images
-    // englishSheet = await loadImage("assets/images/englishLetters.jpg");
-    // jiaguwenSheet = await loadImage("assets/images/jiaguwenLetters.jpg");
-    // nvshuSheet = await loadImage("assets/images/nvshuLetters.jpg");
-    // koreanSheet1 = await loadImage("assets/images/koreanLetters1.jpg");
-    // koreanSheet2 = await loadImage("assets/images/koreanLetters2.jpg");
-    // spanishSheet = await loadImage("assets/images/spanishLetters.jpg");
-    // russianSheet = await loadImage("assets/images/russianLetters.jpg");
-    // hindiSheet = await loadImage("assets/images/hindiLetters.jpg");
-
+    // Calculate cloth dimensions
+    const clothWidth = width;
+    const clothHeight = height;
 
     // Position cloth at (0,0)
     const clothX = 0;
     const clothY = 0;
 
-    // Create cloths
-    // emojiCloth = new Cloth(
-    //     clothX,
-    //     clothY,
-    //     CLOTH_CONFIG.ROWS,
-    //     CLOTH_CONFIG.COLS,
-    //     LANGUAGE_CONFIG.EMOJIS
+    // Create cloth
 
-    // );
-    // symbolCloth = new Cloth(
-    //     clothX + clothWidth,
-    //     clothY,
-    //     CLOTH_CONFIG.ROWS,
-    //     CLOTH_CONFIG.COLS,
-    //     LANGUAGE_CONFIG.SYMBOLS
-    // );
     cloth = new Cloth(
-        // clothX + 2 * clothWidth,
         clothX,
         clothY,
         CLOTH_CONFIG.ROWS,
         CLOTH_CONFIG.COLS,
-        LANGUAGE_CONFIG.ENGLISH
+        LANGUAGE_CONFIG.SPANISH
     );
-    // chineseCloth = new Cloth(
-    //     clothX + 3 * clothWidth,
-    //     clothY,
-    //     CLOTH_CONFIG.ROWS,
-    //     CLOTH_CONFIG.COLS,
-    //     LANGUAGE_CONFIG.CHINESE
-    // );
-    // japaneseCloth = new Cloth(
-    //     clothX + 4 * clothWidth,
-    //     clothY,
-    //     CLOTH_CONFIG.ROWS,
-    //     CLOTH_CONFIG.COLS,
-    //     LANGUAGE_CONFIG.JAPANESE
-    // );
-    // koreanCloth = new Cloth(
-    //     clothX + 5 * clothWidth,
-    //     clothY,
-    //     CLOTH_CONFIG.ROWS,
-    //     CLOTH_CONFIG.COLS,
-    //     LANGUAGE_CONFIG.KOREAN
-    // );
-    // arabicCloth = new Cloth(
-    //     clothX + 6 * clothWidth,
-    //     clothY,
-    //     CLOTH_CONFIG.ROWS,
-    //     CLOTH_CONFIG.COLS,
-    //     LANGUAGE_CONFIG.ARABIC
-    // );
-    // russianCloth = new Cloth(
-    //     clothX + 7 * clothWidth,
-    //     clothY,
-    //     CLOTH_CONFIG.ROWS,
-    //     CLOTH_CONFIG.COLS,
-    //     LANGUAGE_CONFIG.RUSSIAN
-    // );
 
-    // Store cloths
-    // cloths.push(emojiCloth);
-    // cloths.push(symbolCloth);
-    // cloths.push(cloth);
-    // cloths.push(chineseCloth);
-    // cloths.push(japaneseCloth);
-    // cloths.push(koreanCloth);
-    // cloths.push(arabicCloth);
-    // cloths.push(russianCloth);
 }
 
 // p5.js draw function
@@ -390,26 +304,26 @@ class Cloth {
                     draggedParticles.has(this.particles[i + 1][j + 1]);
 
 
-                if (isGrabbed === true) {
-                    fill(255, 100, 100); // Red for grabbed cells
-                } else if (clockWentThrough(x, y) === true) {
-                    textSize(16); //Bigger size for cells that the clock has passed through
-                } else {
-                    textSize(8);
-                    fill(0); // Black for other cells, normal size
-                }
-                text(letter, x, y);
                 // if (isGrabbed === true) {
                 //     fill(255, 100, 100); // Red for grabbed cells
+                // } else if (clockWentThrough(x, y) === true) {
+                //     textSize(16); //Bigger size for cells that the clock has passed through
                 // } else {
                 //     textSize(8);
                 //     fill(0); // Black for other cells, normal size
                 // }
+                // text(letter, x, y);
 
-                // if (clockWentThrough(x, y) === false) {
-                //     text(letter, x, y);
-                // }
+                if (isGrabbed === true) {
+                    fill(255, 100, 100); // Red for grabbed cells
+                } else {
+                    textSize(8);
+                    fill(0); // Black for other cells, normal size
+                }
 
+                if (clockWentThrough(x, y) === false) {
+                    text(letter, x, y);
+                }
 
             }
         }
@@ -642,12 +556,6 @@ function clockWentThrough(letterX, letterY) {
 
     let clockCentreX = width / 2;
     let clockCentreY = height / 2;
-    // let longHand = 200;
-    // let shortHand = 100;
-    // let angle1 = - Math.PI / 2;
-    // let longHandSpeed = Math.PI / 6;
-    // let angle2 = 0;
-    // let shortHandSpeed = 0.005;
     let longHandX = clockCentreX + longHand * cos(angle1);
     let longHandY = clockCentreY + longHand * sin(angle1);
     let shortHandX = clockCentreX + shortHand * cos(angle2);

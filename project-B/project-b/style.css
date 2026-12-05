@@ -39,24 +39,6 @@ a:visited {
     height: 100vh;
 }
 
-.instructions {
-    font-family: Arial, sans-serif;
-    margin: 20px;
-    margin-top: -80px;
-    color: #222;
-}
-
-.instructions h3 {
-    font-size: 16px;
-    letter-spacing: 2px;
-}
-
-.instructions p {
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-
 .column-container {
     display: flex;
     width: 70%;

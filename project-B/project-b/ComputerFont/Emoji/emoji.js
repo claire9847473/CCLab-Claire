@@ -6,7 +6,7 @@ const CLOTH_CONFIG = {
     ROWS: 70,
     COLS: 100,
     PARTICLE_SIZE: 4,
-    SPACING: 8,
+    SPACING: 10,
     STIFFNESS: 0.3,
     GRAVITY: 0,
     FRICTION: 0.01,
@@ -572,7 +572,7 @@ function clockWentThrough(letterX, letterY) {
     d1 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, longHandX, longHandY);
     d2 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, shortHandX, shortHandY);
 
-    if (d1 < 5 || d2 < 5) {
+    if (d1 < 6 || d2 < 5) {
         return true;
     } else {
         return false;
