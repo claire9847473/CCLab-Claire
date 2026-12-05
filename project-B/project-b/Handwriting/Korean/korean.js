@@ -3,10 +3,10 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 40,
-    COLS: 60,
+    ROWS: 35,
+    COLS: 45,
     PARTICLE_SIZE: 4,
-    SPACING: 15,
+    SPACING: 20,
     STIFFNESS: 0.9,
     GRAVITY: 0,
     FRICTION: 0.01,

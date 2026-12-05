@@ -382,25 +382,26 @@ class Cloth {
                     draggedParticles.has(this.particles[i + 1][j + 1]);
 
 
-                if (isGrabbed === true) {
-                    fill(255, 100, 100); // Red for grabbed cells
-                } else if (clockWentThrough(x, y) === true) {
-                    textSize(16); //Bigger size for cells that the clock has passed through
-                } else {
-                    textSize(8);
-                    fill(0); // Black for other cells, normal size
-                }
-                text(letter, x, y);
                 // if (isGrabbed === true) {
                 //     fill(255, 100, 100); // Red for grabbed cells
+                // } else if (clockWentThrough(x, y) === true) {
+                //     textSize(16); //Bigger size for cells that the clock has passed through
                 // } else {
                 //     textSize(8);
                 //     fill(0); // Black for other cells, normal size
                 // }
+                // text(letter, x, y);
 
-                // if (clockWentThrough(x, y) === false) {
-                //     text(letter, x, y);
-                // }
+                if (isGrabbed === true) {
+                    fill(255, 100, 100); // Red for grabbed cells
+                } else {
+                    textSize(8);
+                    fill(0); // Black for other cells, normal size
+                }
+
+                if (clockWentThrough(x, y) === false) {
+                    text(letter, x, y);
+                }
 
 
             }
