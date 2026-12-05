@@ -43,7 +43,7 @@ let initialGrabOffsets = new Map();
 
 // Language Sprite Sheets
 let sheetsNum = 1;
-let nvshuSheet;
+let englishSheet;
 let croppedImages = [];
 
 // Global variables for the clock
@@ -54,8 +54,6 @@ let angle2 = 0;
 let shortHandSpeed = 0.01;
 let longHandSpeed = 40;
 
-// Letters for Cloth Display
-
 
 // p5.js setup function
 async function setup() {
@@ -65,7 +63,7 @@ async function setup() {
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
     // load sheets images
-    englishSheet = await loadImage("assets/images/englishLetters.jpg");
+    englishSheet = await loadImage("../../assets/images/englishLetters.jpg");
     croppedImages = crop(englishSheet);
     for (let img of croppedImages) {
         makeWhiteTransparent(img);
@@ -336,17 +334,19 @@ class Cloth {
 
                 if (isGrabbed === true) {
                     tint(255, 0, 0, 255);// Red for grabbed cells
-                } else if (clockWentThrough(x, y) === true) {
-                    noTint();
-                    imageWidth = imageWidth * 1.8;
-                    imageHeight = imageHeight * 1.8;
+                    // } else if (clockWentThrough(x, y) === true) {
+                    //     noTint();
+                    //     imageWidth = imageWidth * 1.5;
+                    //     imageHeight = imageHeight * 1.5;
                     //Bigger size for cells that the clock has passed through
                 } else {
                     noTint();// Black for other cells, normal size
                 }
 
-                image(this.letters[this.randomLetters[index]], x, y, imageWidth, imageHeight);
+                if (clockWentThrough(x, y) === false) {
 
+                    image(this.letters[this.randomLetters[index]], x, y, imageWidth, imageHeight);
+                }
 
 
             }
@@ -580,12 +580,6 @@ function clockWentThrough(letterX, letterY) {
 
     let clockCentreX = width / 2;
     let clockCentreY = height / 2;
-    // let longHand = 200;
-    // let shortHand = 100;
-    // let angle1 = - Math.PI / 2;
-    // let longHandSpeed = Math.PI / 6;
-    // let angle2 = 0;
-    // let shortHandSpeed = 0.005;
     let longHandX = clockCentreX + longHand * cos(angle1);
     let longHandY = clockCentreY + longHand * sin(angle1);
     let shortHandX = clockCentreX + shortHand * cos(angle2);

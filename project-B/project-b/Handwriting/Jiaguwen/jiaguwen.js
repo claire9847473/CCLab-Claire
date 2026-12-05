@@ -65,7 +65,7 @@ async function setup() {
   engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
   // load sheets images
-  jiaguwenSheet = await loadImage("assets/images/jiaguwenLetters.jpg");
+  jiaguwenSheet = await loadImage("../../assets/images/jiaguwenLetters.jpg");
   croppedImages = crop(jiaguwenSheet);
   for (let img of croppedImages) {
     makeWhiteTransparent(img);
@@ -336,17 +336,18 @@ class Cloth {
 
         if (isGrabbed === true) {
           tint(255, 0, 0, 255);// Red for grabbed cells
-        } else if (clockWentThrough(x, y) === true) {
-          noTint();
-          imageWidth = imageWidth * 1.8;
-          imageHeight = imageHeight * 1.8;
+          // } else if (clockWentThrough(x, y) === true) {
+          //   noTint();
+          //   imageWidth = imageWidth * 1.8;
+          //   imageHeight = imageHeight * 1.8;
           //Bigger size for cells that the clock has passed through
         } else {
           noTint();// Black for other cells, normal size
         }
 
-        image(this.letters[this.randomLetters[index]], x, y, imageWidth, imageHeight);
-
+        if (clockWentThrough(x, y) === false) {
+          image(this.letters[this.randomLetters[index]], x, y, imageWidth, imageHeight);
+        }
 
 
       }
