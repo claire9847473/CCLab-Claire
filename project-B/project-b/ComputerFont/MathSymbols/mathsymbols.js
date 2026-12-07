@@ -15,7 +15,7 @@ const CLOTH_CONFIG = {
 
 // Configuration for language sprite sheets
 const LANGUAGE_CONFIG = {
-    SYMBOLS: Array.from("+-*=÷×≠≈≡≤≥∞@#!~$%^&∑∏∫∂∇√∛∜∝∴∵?><|{}[]()"),
+    SYMBOLS: Array.from("1234567890+-*=÷×≠≈≡≤≥∞@#!~$%^&∑∏∫∂∇√∛∜∝∴∵?><|{}[]()"),
 };
 
 // Configuration for wind forces
