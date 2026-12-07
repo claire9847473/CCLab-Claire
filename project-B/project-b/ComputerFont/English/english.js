@@ -3,10 +3,10 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 70,
-    COLS: 100,
+    ROWS: 55,
+    COLS: 80,
     PARTICLE_SIZE: 4,
-    SPACING: 8,
+    SPACING: 10,
     STIFFNESS: 0.9,
     GRAVITY: 0,
     FRICTION: 0.01,
@@ -61,15 +61,15 @@ let longHand = 200;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.007;
+let longHandSpeed = 70;
 
 // Letters for Cloth Display
 
 
 // p5.js setup function
 async function setup() {
-    createCanvas(800, 600);
+    createCanvas(1180, 760);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
@@ -84,9 +84,13 @@ async function setup() {
     // hindiSheet = await loadImage("assets/images/hindiLetters.jpg");
 
 
-    // Position cloth at (0,0)
-    const clothX = 0;
-    const clothY = 0;
+    // Calculate cloth dimensions
+    const clothWidth = width * 2 / 3;
+    const clothHeight = height * 2 / 3;
+
+    // Position cloth at the centre
+    const clothX = width / 2 - clothWidth / 2;
+    const clothY = height / 2 - clothHeight / 2;
 
     // Create cloths
     // emojiCloth = new Cloth(
@@ -161,7 +165,7 @@ async function setup() {
 
 // p5.js draw function
 function draw() {
-    background(255);
+    background(0, 180);
 
     Engine.update(engine);
 
@@ -382,26 +386,27 @@ class Cloth {
                     draggedParticles.has(this.particles[i + 1][j + 1]);
 
 
+                if (isGrabbed === true) {
+                    fill(255, 100, 100); // Red for grabbed cells
+                } else if (clockWentThrough(x, y) === true) {
+                    fill(255, 220);
+                    textSize(16); //Bigger size for cells that the clock has passed through
+                } else {
+                    textSize(8);
+                    fill(255, 200); // Black for other cells, normal size
+                }
+                text(letter, x, y);
+
                 // if (isGrabbed === true) {
                 //     fill(255, 100, 100); // Red for grabbed cells
-                // } else if (clockWentThrough(x, y) === true) {
-                //     textSize(16); //Bigger size for cells that the clock has passed through
                 // } else {
                 //     textSize(8);
                 //     fill(0); // Black for other cells, normal size
                 // }
-                // text(letter, x, y);
 
-                if (isGrabbed === true) {
-                    fill(255, 100, 100); // Red for grabbed cells
-                } else {
-                    textSize(8);
-                    fill(0); // Black for other cells, normal size
-                }
-
-                if (clockWentThrough(x, y) === false) {
-                    text(letter, x, y);
-                }
+                // if (clockWentThrough(x, y) === false) {
+                //     text(letter, x, y);
+                // }
 
 
             }

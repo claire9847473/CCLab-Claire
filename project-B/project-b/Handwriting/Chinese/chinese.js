@@ -3,10 +3,10 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 40,
-    COLS: 70,
+    ROWS: 38,
+    COLS: 52,
     PARTICLE_SIZE: 4,
-    SPACING: 16,
+    SPACING: 15,
     STIFFNESS: 0.9,
     GRAVITY: 0,
     FRICTION: 0.01,
@@ -51,13 +51,13 @@ let longHand = 200;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.005;
+let longHandSpeed = 90;
 
 
 // p5.js setup function
 async function setup() {
-    createCanvas(800, 600);
+    createCanvas(1180, 760);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
@@ -70,12 +70,12 @@ async function setup() {
     }
 
     // Calculate cloth dimensions
-    const clothWidth = width / sheetsNum;
-    const clothHeight = height;
+    const clothWidth = width * 2 / 3;
+    const clothHeight = height * 2.1 / 3;
 
-    // Position cloth at (0,0)
-    const clothX = 0;
-    const clothY = 0;
+    // Position cloth at the centre
+    const clothX = width / 2 - clothWidth / 2;
+    const clothY = height / 2 - clothHeight / 2;
 
     // Create cloth
 

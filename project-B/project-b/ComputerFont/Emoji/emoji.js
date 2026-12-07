@@ -3,8 +3,8 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 70,
-    COLS: 100,
+    ROWS: 57,
+    COLS: 75,
     PARTICLE_SIZE: 4,
     SPACING: 10,
     STIFFNESS: 0.3,
@@ -15,7 +15,7 @@ const CLOTH_CONFIG = {
 
 // Configuration for language sprite sheets
 const LANGUAGE_CONFIG = {
-    EMOJIS: Array.from("😀😃😄😁😆🥹😅😂🤣🥲☺️😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😋😋😛😝😜🤪🤨🧐🤓😎🥸🤩🥳🙂‍↕️😏😒🙂‍↔️😞😔😟😕🙁☹️😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😶‍🌫️😱😨😰😥😓🤗🤔🫣🤭🫢🫡🤫🫠🤥😶🫥😐🫤😑🫨😬🙄😯😦😧😮😲🥱🫩😴🤤😪😮‍💨😵😵‍💫🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿🤡💩💀☠️👻😺😼😾🎃🙀😽🫶👏🤲👍🙌🫰🤞✌️👅💋🙏🖕🖕🖕👌🐶🐱🐭🐰🦊🐻🐼🐻‍❄️🐨🐯🐮🐷🐽🐸🐵🙈🙊🦋🪼🐳🐘🐖🐈🦦🐿️🦥🐾🍏🍏🍏🍋🍋🍋🍋‍🟩🍎🍐🍌🍊🍉🍇🍓🫐🍈🍒🍑🥭🍍🥝🥥🍅🍆🥑🥥🫛🌽🍠🥔🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🦴🍖🌭🍔🍟🍕🥪🌮🥗🫕🫙🍝🥘🍜🍲🍛🍣🍱🥟🦪🍤🍚🍥🍧🍡🍦🍨🍰🎂🍬🧁🥧🍮🍭🍿🍩🍫🍪🥛☕️🍯🥛☕️🍼🧃🥤🧋🍵🍶🥃🍺🍻🍹🥂🍸🥂🥂🥂🧉🍾🧊🥄🍴🍽️🥣🥢🧂💡💡💡💰💰💰🩸🩸🩸🩷❤️🧡💛💚🩵💙💜🖤🩶🤍🤎💔❤️‍🔥❤️‍🩹❣️💕💞💓💗💖💘💝♈️"),
+    EMOJIS: Array.from("😀😃😄😁😆🥹😅😂🤣🥲☺️😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😋😋😛😝😜🤪🤨🧐🤓😎🥸🤩🥳🙂‍↕️😏😒🙂‍↔️😞😔😟😕🙁☹️😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😶‍🌫️😱😨😰😥😓🤗🤔🫣🤭🫢🫡🤫🫠🤥😶🫥😐🫤😑🫨😬🙄😯😦😧😮😲🥱🫩😴🤤😪😮‍💨😵😵‍💫🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿🤡💩💀☠️👻😺😼😾🎃🙀😽🫶👏🤲👍🙌🫰🤞✌️👅💋🙏🖕🖕🖕👌🐶🐱🐭🐰🦊🐻🐼🐻‍❄️🐨🐯🐮🐷🐽🐸🐵🙈🙊🦋🪼🐳🐘🐖🐈🦦🐿️🦥🐾🍏🍏🍏🍋🍋🍋🍋‍🟩🍎🍐🍌🍊🍉🍇🍓🫐🍈🍒🍑🥭🍍🥝🥥🍅🍆🥑🥥🫛🌽🍠🥔🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🦴🍖🌭🍔🍟🍕🥪🌮🥗🫕🫙🍝🥘🍜🍲🍛🍣🍱🥟🦪🍤🍚🍥🍧🍡🍦🍨🍰🎂🍬🧁🥧🍮🍭🍿🍩🍫🍪🥛☕️🍯🥛☕️🍼🧃🥤🧋🍵🍶🥃🍺🍻🍹🥂🍸🥂🥂🧉🍾🧊🥄🍴🍽️🥣🥢🧂💡💡💡💰💰💰🩸🩸🩸🩷❤️🧡💛💚🩵💙💜🖤🩶🤍🤎💔❤️‍🔥❤️‍🩹❣️💕💞💓💗💖💘💝♈️"),
 };
 
 // Configuration for wind forces
@@ -45,17 +45,6 @@ let draggedParticles = new Set();
 let lastMousePos = { x: 0, y: 0 };
 let initialGrabOffsets = new Map();
 
-// Language Sprite Sheets
-let sheetsNum = 1;
-let englishSheet;
-let jiaguwenSheet;
-let nvshuSheet;
-let koreanSheet1;
-let koreanSheet2;
-let spanishSheet;
-let russianSheet;
-let hindiSheet;
-
 // Global variables for the clock
 let longHand = 200;
 let shortHand = 100;
@@ -64,23 +53,26 @@ let angle2 = 0;
 let shortHandSpeed = 0.01;
 let longHandSpeed = 40;
 
-// Letters for Cloth Display
-
+var clicks = 0;
+let maxClicks = 5;
+let explodingParticle = [];
+let letterSize = 8;
+let explosionSound;
 
 // p5.js setup function
 async function setup() {
-    createCanvas(800, 600);
+    createCanvas(1180, 760);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
     // Calculate cloth dimensions
-    const clothWidth = width / sheetsNum;
-    const clothHeight = height;
+    const clothWidth = width * 2 / 3;
+    const clothHeight = height * 2 / 3;
 
-    // Position cloth at (0,0)
-    const clothX = 0;
-    const clothY = 0;
+    // Position cloth at the centre
+    const clothX = width / 2 - clothWidth / 2;
+    const clothY = height / 2 - clothHeight / 2;
 
     // Create cloth
 
@@ -92,6 +84,8 @@ async function setup() {
         LANGUAGE_CONFIG.EMOJIS
     );
 
+    // Load the explosion sound
+    explosionSound = await loadSound('../../assets/sounds/ExplosionSoundEffects.mp3');
 }
 
 // p5.js draw function
@@ -100,8 +94,40 @@ function draw() {
 
     Engine.update(engine);
 
+    // let letterSize = 8;
+    // let sizeChange = round(random(5));
+
     // Draw the cloths
-    cloth.display();
+    if (clicks < maxClicks) {
+        cloth.display();
+    } else {
+
+        for (let ep of explodingParticle) {
+            if (letterSize <= 40) {
+                letterSize += ep.sizeChangingSpeed;
+            } else {
+                letterSize = 40;
+            }
+            textSize(letterSize);
+
+            if (ep.x > width / 2 && ep.y > height / 2) {
+                ep.x += ep.cos * ep.movingSpeed;
+                ep.y += ep.sin * ep.movingSpeed;
+            } else if (ep.x > width / 2 && ep.y < height / 2) {
+                ep.x += ep.cos * ep.movingSpeed;
+                ep.y += ep.sin * ep.movingSpeed;
+            } else if (ep.x < width / 2 && ep.y > height / 2) {
+                ep.x += ep.cos * ep.movingSpeed;
+                ep.y += ep.sin * ep.movingSpeed;
+            } else {
+                ep.x += ep.cos * ep.movingSpeed;
+                ep.y += ep.sin * ep.movingSpeed;
+            }
+            text(ep.letter, ep.x, ep.y);
+            let a = 0.2;
+            ep.movingSpeed += a;
+        }
+    }
 
     // Check keyboard inputs for wind forces
     if (keyIsDown(RIGHT_ARROW)) {
@@ -331,12 +357,44 @@ class Cloth {
             }
         }
     }
-}
 
+    explode() {
+
+        for (let i = 0; i < this.cols - 1; i++) {
+            for (let j = 0; j < this.rows - 1; j++) {
+
+                let p1 = this.particles[i][j].position;
+                let p2 = this.particles[i + 1][j].position;
+                let p3 = this.particles[i + 1][j + 1].position;
+                let p4 = this.particles[i][j + 1].position;
+
+                // Calculate center of each cell
+                let x = (p1.x + p2.x + p3.x + p4.x) / 4;
+                let y = (p1.y + p2.y + p3.y + p4.y) / 4;
+
+                // Generate a random letter for each cell
+                let index = (i * (this.rows - 1) + j);
+                let letter = this.letters[this.randomLetters[index]];
+                let d = dist(x, y, width / 2, height / 2);
+                let cosValue = (x - width / 2) / d;
+                let sinValue = (y - height / 2) / d;
+                let scs = map(d, 0, 350, 0.001, 0.0005);
+                let ms = map(d, 0, 600, 0.2, 20);
+                explodingParticle.push({ letter: letter, x: x, y: y, cos: cosValue, sin: sinValue, sizeChangingSpeed: scs, movingSpeed: ms });
+
+            }
+        }
+    }
+}
 
 // Called when mouse button is pressed
 function mousePressed() {
 
+    clicks++;
+    if (clicks === maxClicks) {
+        cloth.explode();
+        explosionSound.play();
+    }
     // Clear existing drag constraints
     clearDragConstraints();
 

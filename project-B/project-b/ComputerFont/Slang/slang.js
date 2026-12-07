@@ -3,8 +3,8 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 35,
-    COLS: 50,
+    ROWS: 25,
+    COLS: 30,
     PARTICLE_SIZE: 4,
     SPACING: 25,
     STIFFNESS: 0.3,
@@ -50,8 +50,8 @@ let longHand = 300;
 let shortHand = 150;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.004;
+let longHandSpeed = 100;
 
 // words for Cloth Display
 let words = [
@@ -161,18 +161,18 @@ let words = [
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1000, 800);
+    createCanvas(1180, 760);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
     // Calculate cloth dimensions
-    const clothWidth = width;
-    const clothHeight = height;
+    const clothWidth = width / 1.5;
+    const clothHeight = height / 1.2;
 
-    // Position cloth at (0,0)
-    const clothX = 0;
-    const clothY = 0;
+    // Position cloth at the centre
+    const clothX = width / 2 - clothWidth / 2;
+    const clothY = height / 2 - clothHeight / 2;
 
     // Create cloth
 

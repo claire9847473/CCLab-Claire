@@ -58,18 +58,18 @@ let longHandSpeed = 40;
 
 // p5.js setup function
 async function setup() {
-    createCanvas(800, 600);
+    createCanvas(1180, 760);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
     // Calculate cloth dimensions
-    const clothWidth = width;
-    const clothHeight = height;
+    const clothWidth = width * 2 / 3;
+    const clothHeight = height * 2 / 3;
 
-    // Position cloth at (0,0)
-    const clothX = 0;
-    const clothY = 0;
+    // Position cloth at the centre
+    const clothX = width / 2 - clothWidth / 2;
+    const clothY = height / 2 - clothHeight / 2;
 
     // Create cloth
 
@@ -85,7 +85,7 @@ async function setup() {
 
 // p5.js draw function
 function draw() {
-    background(255);
+    background(0);
 
     Engine.update(engine);
 
@@ -320,7 +320,7 @@ class Cloth {
                     fill(255, 100, 100); // Red for grabbed cells
                 } else {
                     textSize(8);
-                    fill(0); // Black for other cells, normal size
+                    fill(50, 255, 50, 220); // Green for other cells, normal size
                 }
 
                 if (clockWentThrough(x, y) === true) {

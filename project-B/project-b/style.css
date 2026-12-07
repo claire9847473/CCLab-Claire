@@ -2,7 +2,7 @@ html,
 body {
     margin: 0;
     padding: 0;
-    font-family: sans-serif;
+    font-family: "Palatino Linotype", Georgia;
 }
 
 canvas {
@@ -12,38 +12,40 @@ canvas {
 .title {
     margin: 0 0 8px 0;
     text-align: center;
-    font-family: Arial, Helvetica;
+    font-family: "Palatino Linotype", Georgia;
+    font-size: 40px;
 }
 
 .subtitle {
     margin: 0 0 24px 0;
     color: #666;
     text-align: center;
-    font-family: Arial, Helvetica;
+    font-family: "Palatino Linotype", Georgia;
 }
 
 a,
 a:visited {
     color: inherit;
     text-align: center;
-    font-family: Arial, Helvetica;
+    font-family: 'Noto Serif', 'Noto Serif Simplified Chinese', 'Noto Serif Japanese', 'Noto Serif Korean', 'Noto Naskh Arabic', 'Tiro Devanagari Hindi';
 }
 
 .main-wrapper {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     box-sizing: border-box;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    min-height: 100vh;
+    padding-top: 50px;
 }
 
 .column-container {
     display: flex;
     width: 70%;
-    max-width: 800px;
-    gap: 40px;
+    max-width: 1000px;
+    gap: 80px;
     margin-top: 30px;
 }
 
