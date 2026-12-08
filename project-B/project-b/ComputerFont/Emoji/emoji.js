@@ -395,6 +395,7 @@ function mousePressed() {
         cloth.explode();
         explosionSound.play();
     }
+
     // Clear existing drag constraints
     clearDragConstraints();
 

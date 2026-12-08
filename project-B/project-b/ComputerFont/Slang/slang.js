@@ -13,11 +13,6 @@ const CLOTH_CONFIG = {
     BOUNCE: 0.1
 };
 
-// Configuration for language sprite sheets
-// const LANGUAGE_CONFIG = {
-//     BINARYCODE: Array.from("01"),
-// };
-
 // Configuration for wind forces
 const WIND = {
     FORCE: 0.0001,
@@ -159,6 +154,10 @@ let words = [
     'AI'
 ];
 
+var clicks = 0;
+let maxClicks = 5;
+let dropingParticle = [];
+
 // p5.js setup function
 async function setup() {
     createCanvas(1180, 760);
@@ -193,7 +192,17 @@ function draw() {
     Engine.update(engine);
 
     // Draw the cloths
-    cloth.display();
+    if (clicks < maxClicks) {
+        cloth.display();
+    } else {
+        for (let dp of dropingParticle) {
+            let dropingSpeed = dp.ds;
+            dp.y += dropingSpeed;
+            let a = 1;
+            dropingSpeed += a;
+            text(dp.word, dp.x, dp.y)
+        }
+    }
 
     // Check keyboard inputs for wind forces
     if (keyIsDown(RIGHT_ARROW)) {
@@ -436,11 +445,43 @@ class Cloth {
             }
         }
     }
+
+    rainDrop() {
+
+        for (let i = 0; i < this.cols - 1; i++) {
+            for (let j = 0; j < this.rows - 1; j++) {
+
+                let p1 = this.particles[i][j].position;
+                let p2 = this.particles[i + 1][j].position;
+                let p3 = this.particles[i + 1][j + 1].position;
+                let p4 = this.particles[i][j + 1].position;
+
+                // Calculate center of each cell
+                let x = (p1.x + p2.x + p3.x + p4.x) / 4;
+                let y = (p1.y + p2.y + p3.y + p4.y) / 4;
+
+                // Generate a random letter for each cell
+                let index = (i * (this.rows - 1) + j);
+                let word = this.words[this.randomWords[index]];
+
+                let ds = random(5, 20);
+
+                dropingParticle.push({ word: word, x: x, y: y, ds: ds });
+
+            }
+        }
+    }
 }
 
 
 // Called when mouse button is pressed
 function mousePressed() {
+
+    clicks++;
+    if (clicks === maxClicks) {
+        cloth.rainDrop();
+        // explosionSound.play();
+    }
 
     // Clear existing drag constraints
     clearDragConstraints();
