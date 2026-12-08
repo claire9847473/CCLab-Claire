@@ -3,8 +3,8 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 70,
-    COLS: 100,
+    ROWS: 60,
+    COLS: 90,
     PARTICLE_SIZE: 4,
     SPACING: 8,
     STIFFNESS: 0.3,
@@ -53,23 +53,23 @@ let angle2 = 0;
 let shortHandSpeed = 0.01;
 let longHandSpeed = 40;
 
-// Letters for Cloth Display
+var clicks = 0;
+let maxClicks = 5;
+let oscilatingParticle = [];
+let letterSize = 8;
 
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
-    // Calculate cloth dimensions
-    const clothWidth = width * 2 / 3;
-    const clothHeight = height * 2 / 3;
 
     // Position cloth at the centre
-    const clothX = width / 2 - clothWidth / 2;
-    const clothY = height / 2 - clothHeight / 2;
+    const clothX = width * 0.15;
+    const clothY = height * 0.15;
 
     // Create cloth
 
@@ -83,14 +83,48 @@ async function setup() {
 
 }
 
+let done = [];
+
 // p5.js draw function
 function draw() {
     background(0);
 
     Engine.update(engine);
 
-    // Draw the cloths
-    cloth.display();
+    // Draw the cloth
+    if (clicks < maxClicks) {
+        cloth.display();
+    } else {
+
+        for (let op of oscilatingParticle) {
+            textSize(10)
+
+
+            op.x -= op.xs;
+            op.y += sin(op.x * op.freq) * op.amp;
+
+
+            text(op.letter, op.x, op.y);
+
+            if (op.x <= 0 && !op.finished) {
+                done.push("y");
+                op.finished = true;
+            }
+
+            // After all particles exit
+            if (done.length >= 5200 && done.length > 0) {
+                background(0);
+                fill(255);
+                textSize(30);
+                textAlign(CENTER, CENTER);
+                push();
+                textFont('Helvetica');
+                textStyle(ITALIC);
+                text("All that glitters is just two numbers.", width / 2, height / 2);
+                pop();
+            }
+        }
+    }
 
     // Check keyboard inputs for wind forces
     if (keyIsDown(RIGHT_ARROW)) {
@@ -332,11 +366,45 @@ class Cloth {
             }
         }
     }
+
+    oscilate() {
+
+        for (let i = 0; i < this.cols - 1; i++) {
+            for (let j = 0; j < this.rows - 1; j++) {
+
+                let p1 = this.particles[i][j].position;
+                let p2 = this.particles[i + 1][j].position;
+                let p3 = this.particles[i + 1][j + 1].position;
+                let p4 = this.particles[i][j + 1].position;
+
+                // Calculate center of each cell
+                let x = (p1.x + p2.x + p3.x + p4.x) / 4;
+                let y = (p1.y + p2.y + p3.y + p4.y) / 4;
+
+                // Generate a random letter for each cell
+                let index = (i * (this.rows - 1) + j);
+                let letter = this.letters[this.randomLetters[index]];
+
+                let xSpeed = map(j, 0, this.rows, 3, 5);
+                let freq = map(j, 0, this.rows, 0.01, 0.05);
+                let amp = map(j, 0, this.rows, 5, 20);
+
+                oscilatingParticle.push({ letter: letter, x: x, y: y, xs: xSpeed, freq: freq, amp: amp });
+
+            }
+        }
+
+    }
 }
 
 
 // Called when mouse button is pressed
 function mousePressed() {
+
+    clicks++;
+    if (clicks === maxClicks) {
+        cloth.oscilate();
+    }
 
     // Clear existing drag constraints
     clearDragConstraints();

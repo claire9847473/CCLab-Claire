@@ -39,6 +39,7 @@ a:visited {
     width: 100%;
     min-height: 100vh;
     padding-top: 50px;
+    gap: 30px;
 }
 
 .column-container {
@@ -72,4 +73,10 @@ a:visited {
 
 .column a:hover {
     opacity: 0.4;
+}
+
+.instructions {
+    width: 250px;
+    padding: 20px;
+    flex-shrink: 0;
 }

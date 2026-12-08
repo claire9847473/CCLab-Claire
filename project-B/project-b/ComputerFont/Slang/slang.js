@@ -155,7 +155,7 @@ let words = [
 ];
 
 var clicks = 0;
-let maxClicks = 5;
+let maxClicks = 3;
 let dropingParticle = [];
 
 // p5.js setup function
@@ -184,6 +184,7 @@ async function setup() {
     );
 
 }
+let done = [];
 
 // p5.js draw function
 function draw() {
@@ -200,9 +201,26 @@ function draw() {
             dp.y += dropingSpeed;
             let a = 1;
             dropingSpeed += a;
-            text(dp.word, dp.x, dp.y)
+
+            text(dp.word, dp.x, dp.y);
+
+            if (dp.y >= 600 && !dp.finished) {
+                done.push("y");
+                dp.finished = true;
+            }
+
+            // After all particles exit
+            if (done.length >= 696 && done.length > 0) {
+                background(0);
+                fill(255);
+                textSize(32);
+                textAlign(CENTER, CENTER);
+                text("Slangs Change SUPER FAST ! ", width / 2, height / 2)
+            }
+
         }
     }
+
 
     // Check keyboard inputs for wind forces
     if (keyIsDown(RIGHT_ARROW)) {

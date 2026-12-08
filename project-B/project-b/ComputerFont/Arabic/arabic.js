@@ -3,10 +3,10 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 70,
-    COLS: 100,
+    ROWS: 50,
+    COLS: 70,
     PARTICLE_SIZE: 4,
-    SPACING: 8,
+    SPACING: 10,
     STIFFNESS: 0.3,
     GRAVITY: 0,
     FRICTION: 0.01,
@@ -46,30 +46,32 @@ let lastMousePos = { x: 0, y: 0 };
 let initialGrabOffsets = new Map();
 
 // Global variables for the clock
-let longHand = 200;
+let longHand = 180;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.008;
+let longHandSpeed = 65;
 
-// Letters for Cloth Display
+var clicks = 0;
+let maxClicks = 10;
+let shrinkingParticle = [];
+let letterSize = 8;
+let music;
+let done = [];
 
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
-    // Calculate cloth dimensions
-    const clothWidth = width * 2 / 3;
-    const clothHeight = height * 2 / 3;
 
     // Position cloth at the centre
-    const clothX = width / 2 - clothWidth / 2;
-    const clothY = height / 2 - clothHeight / 2;
+    const clothX = width * 0.14;
+    const clothY = height * 0.14;
 
     // Create cloth
 
@@ -81,16 +83,67 @@ async function setup() {
         LANGUAGE_CONFIG.ARABIC
     );
 
+    // Load the background music
+    music = await loadSound('../../assets/sounds/Arabesque.mp3')
+
+    // Play the music
+    music.play();
 }
 
 // p5.js draw function
 function draw() {
-    background(255);
-
+    background(0, 100);
     Engine.update(engine);
 
-    // Draw the cloths
-    cloth.display();
+
+    // Draw the cloth
+    if (clicks < maxClicks) {
+        cloth.display();
+    } else {
+
+        for (let sp of shrinkingParticle) {
+            textSize(10)
+
+            if (sp.x > width / 2 && sp.y > height / 2) {
+                sp.x -= sp.cos * sp.movingSpeed;
+                sp.y -= sp.sin * sp.movingSpeed;
+            } else if (sp.x > width / 2 && sp.y < height / 2) {
+                sp.x -= sp.cos * sp.movingSpeed;
+                sp.y -= sp.sin * sp.movingSpeed;
+            } else if (sp.x < width / 2 && sp.y > height / 2) {
+                sp.x -= sp.cos * sp.movingSpeed;
+                sp.y -= sp.sin * sp.movingSpeed;
+            } else {
+                sp.x -= sp.cos * sp.movingSpeed;
+                sp.y -= sp.sin * sp.movingSpeed;
+            }
+            text(sp.letter, sp.x, sp.y);
+
+            if (sp.y >= height && sp.x >= width && !sp.finished) {
+                done.push("y");
+                sp.finished = true;
+            }
+
+            // After all particles exit
+            if (done.length >= 650 && done.length > 0) {
+                background(0);
+                fill(255);
+                textSize(30);
+                textAlign(CENTER, CENTER);
+                push();
+                textFont('Georgia');
+                textStyle(ITALIC);
+                text("‘Arabic is a highly diverse and condensed language.’", width / 2, height / 2 - 30);
+                pop();
+                textSize(20);
+                textFont('Lucida Grande');
+                text("———— Haadiya Usman (Claire's Roommate)", width / 2, height / 2 + 20);
+                text("BGM: Arabesque NO.1 - Debussy (Claire's Favorite)", width / 2, height / 2 + 55);
+
+            }
+
+        }
+    }
 
     // Check keyboard inputs for wind forces
     if (keyIsDown(RIGHT_ARROW)) {
@@ -306,35 +359,68 @@ class Cloth {
                     draggedParticles.has(this.particles[i + 1][j + 1]);
 
 
+                if (isGrabbed === true) {
+                    fill(255, 100, 100, 200); // Red for grabbed cells
+                } else if (clockWentThrough(x, y) === true) {
+                    textSize(16); //Bigger size for cells that the clock has passed through
+                } else {
+                    textSize(8);
+                    fill(0, 0, 230); // blue for other cells, normal size
+                }
+                text(letter, x, y);
+
                 // if (isGrabbed === true) {
                 //     fill(255, 100, 100); // Red for grabbed cells
-                // } else if (clockWentThrough(x, y) === true) {
-                //     textSize(16); //Bigger size for cells that the clock has passed through
                 // } else {
                 //     textSize(8);
                 //     fill(0); // Black for other cells, normal size
                 // }
-                // text(letter, x, y);
 
-                if (isGrabbed === true) {
-                    fill(255, 100, 100); // Red for grabbed cells
-                } else {
-                    textSize(8);
-                    fill(0); // Black for other cells, normal size
-                }
-
-                if (clockWentThrough(x, y) === false) {
-                    text(letter, x, y);
-                }
+                // if (clockWentThrough(x, y) === false) {
+                //     text(letter, x, y);
+                // }
 
             }
         }
+    }
+
+    shrink() {
+
+        for (let i = 0; i < this.cols - 1; i++) {
+            for (let j = 0; j < this.rows - 1; j++) {
+
+                let p1 = this.particles[i][j].position;
+                let p2 = this.particles[i + 1][j].position;
+                let p3 = this.particles[i + 1][j + 1].position;
+                let p4 = this.particles[i][j + 1].position;
+
+                // Calculate center of each cell
+                let x = (p1.x + p2.x + p3.x + p4.x) / 4;
+                let y = (p1.y + p2.y + p3.y + p4.y) / 4;
+
+                // Generate a random letter for each cell
+                let index = (i * (this.rows - 1) + j);
+                let letter = this.letters[this.randomLetters[index]];
+                let d = dist(x, y, width / 2, height / 2);
+                let cosValue = (x - width / 2) / d;
+                let sinValue = (y - height / 2) / d;
+                let ms = map(d, 0, 600, 20, 0.2);
+                shrinkingParticle.push({ letter: letter, x: x, y: y, cos: cosValue, sin: sinValue, movingSpeed: ms });
+
+            }
+        }
+
     }
 }
 
 
 // Called when mouse button is pressed
 function mousePressed() {
+
+    clicks++;
+    if (clicks === maxClicks) {
+        cloth.shrink();
+    }
 
     // Clear existing drag constraints
     clearDragConstraints();
@@ -565,7 +651,7 @@ function clockWentThrough(letterX, letterY) {
     d1 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, longHandX, longHandY);
     d2 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, shortHandX, shortHandY);
 
-    if (d1 < 5 || d2 < 5) {
+    if (d1 < 10 || d2 < 10) {
         return true;
     } else {
         return false;
