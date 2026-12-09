@@ -3,8 +3,8 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 55,
-    COLS: 80,
+    ROWS: 45,
+    COLS: 70,
     PARTICLE_SIZE: 4,
     SPACING: 10,
     STIFFNESS: 0.3,
@@ -46,19 +46,19 @@ let lastMousePos = { x: 0, y: 0 };
 let initialGrabOffsets = new Map();
 
 // Global variables for the clock
-let longHand = 200;
+let longHand = 170;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.008;
+let longHandSpeed = 60;
 
 // Letters for Cloth Display
 
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
@@ -565,7 +565,7 @@ function clockWentThrough(letterX, letterY) {
     d1 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, longHandX, longHandY);
     d2 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, shortHandX, shortHandY);
 
-    if (d1 < 5 || d2 < 5) {
+    if (d1 < 6 || d2 < 6) {
         return true;
     } else {
         return false;

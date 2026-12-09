@@ -3,10 +3,10 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 57,
-    COLS: 75,
+    ROWS: 30,
+    COLS: 45,
     PARTICLE_SIZE: 4,
-    SPACING: 10,
+    SPACING: 17,
     STIFFNESS: 0.3,
     GRAVITY: 0,
     FRICTION: 0.01,
@@ -56,23 +56,20 @@ let longHandSpeed = 40;
 var clicks = 0;
 let maxClicks = 5;
 let explodingParticle = [];
-let letterSize = 8;
+let letterSize = 15;
 let explosionSound;
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
-    // Calculate cloth dimensions
-    const clothWidth = width * 2 / 3;
-    const clothHeight = height * 2 / 3;
 
     // Position cloth at the centre
-    const clothX = width / 2 - clothWidth / 2;
-    const clothY = height / 2 - clothHeight / 2;
+    const clothX = width * 0.13;
+    const clothY = height * 0.1;
 
     // Create cloth
 
@@ -103,10 +100,10 @@ function draw() {
     } else {
 
         for (let ep of explodingParticle) {
-            if (letterSize <= 40) {
+            if (letterSize <= 60) {
                 letterSize += ep.sizeChangingSpeed;
             } else {
-                letterSize = 40;
+                letterSize = 60;
             }
             textSize(letterSize);
 
@@ -317,7 +314,7 @@ class Cloth {
 
     // Draw cloth mesh
     display() {
-        textSize(8);
+        textSize(15);
         noStroke();
 
         for (let i = 0; i < this.cols - 1; i++) {
@@ -346,7 +343,7 @@ class Cloth {
                 if (isGrabbed === true) {
                     fill(255, 100, 100); // Red for grabbed cells
                 } else {
-                    textSize(8);
+                    textSize(15);
                     fill(0); // Black for other cells, normal size
                 }
 
@@ -378,7 +375,7 @@ class Cloth {
                 let d = dist(x, y, width / 2, height / 2);
                 let cosValue = (x - width / 2) / d;
                 let sinValue = (y - height / 2) / d;
-                let scs = map(d, 0, 350, 0.001, 0.0005);
+                let scs = map(d, 0, 350, 0.005, 0.001);
                 let ms = map(d, 0, 600, 0.2, 20);
                 explodingParticle.push({ letter: letter, x: x, y: y, cos: cosValue, sin: sinValue, sizeChangingSpeed: scs, movingSpeed: ms });
 
@@ -631,7 +628,7 @@ function clockWentThrough(letterX, letterY) {
     d1 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, longHandX, longHandY);
     d2 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, shortHandX, shortHandY);
 
-    if (d1 < 6 || d2 < 5) {
+    if (d1 < 10 || d2 < 8) {
         return true;
     } else {
         return false;

@@ -3,10 +3,10 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 55,
-    COLS: 80,
+    ROWS: 30,
+    COLS: 45,
     PARTICLE_SIZE: 4,
-    SPACING: 10,
+    SPACING: 18,
     STIFFNESS: 0.3,
     GRAVITY: 0,
     FRICTION: 0.01,
@@ -50,27 +50,28 @@ let longHand = 200;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.0035;
+let longHandSpeed = 120;
 
-// Letters for Cloth Display
-
+// Ink Wash Effect
+let fadingLetter = [];
+let particles = [];
+var clicks = 0;
+let maxClicks = 8;//In Chinese Culture, 8 is a symbol of luck.
+let waterDrop1;
+let waterDrop2;
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
-    // Calculate cloth dimensions
-    const clothWidth = width * 2 / 3;
-    const clothHeight = height * 2 / 3;
 
     // Position cloth at the centre
-    const clothX = width / 2 - clothWidth / 2;
-    const clothY = height / 2 - clothHeight / 2;
-
+    const clothX = width * 0.11;
+    const clothY = height * 0.11;
     // Create cloth
 
     cloth = new Cloth(
@@ -81,16 +82,50 @@ async function setup() {
         LANGUAGE_CONFIG.CHINESE
     );
 
+    waterDrop1 = await loadSound('../../assets/sounds/WaterDrop.mp3');
+    waterDrop2 = await loadSound('../../assets/sounds/WaterDrop2.mp3');
+
 }
 
 // p5.js draw function
 function draw() {
-    background(255);
+    background(255, 120);
 
     Engine.update(engine);
 
     // Draw the cloths
-    cloth.display();
+    if (clicks < maxClicks) {
+        cloth.display();
+    } else {
+
+        push();
+        //blendMode(MULTIPLY);
+
+        noStroke();
+        fill(120, 120, 120, 70);
+        // update & display
+        for (const p of particles) {
+            p.update();
+            p.display();
+        }
+        pop();
+
+        // limit
+        while (particles.length > 20000) {
+            particles.splice(0, 1);
+        }
+
+        // remove if the particle is done!
+        // flip the for loop!
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+
+            if (p.isDone) {
+                particles.splice(i, 1);
+            }
+        }
+    }
+
 
     // Check keyboard inputs for wind forces
     if (keyIsDown(RIGHT_ARROW)) {
@@ -305,6 +340,7 @@ class Cloth {
                     draggedParticles.has(this.particles[i][j + 1]) ||
                     draggedParticles.has(this.particles[i + 1][j + 1]);
 
+                textFont('Ma Shan Zheng');
 
                 // if (isGrabbed === true) {
                 //     fill(255, 100, 100); // Red for grabbed cells
@@ -317,9 +353,9 @@ class Cloth {
                 // text(letter, x, y);
 
                 if (isGrabbed === true) {
-                    fill(255, 100, 100); // Red for grabbed cells
+                    fill(255, 100, 100, 200); // Red for grabbed cells
                 } else {
-                    textSize(8);
+                    textSize(12);
                     fill(0); // Black for other cells, normal size
                 }
 
@@ -330,11 +366,47 @@ class Cloth {
             }
         }
     }
+    inkWash() {
+        for (let i = 0; i < this.cols - 1; i++) {
+            for (let j = 0; j < this.rows - 1; j++) {
+
+                let p1 = this.particles[i][j].position;
+                let p2 = this.particles[i + 1][j].position;
+                let p3 = this.particles[i + 1][j + 1].position;
+                let p4 = this.particles[i][j + 1].position;
+
+                let x = (p1.x + p2.x + p3.x + p4.x) / 4;
+                let y = (p1.y + p2.y + p3.y + p4.y) / 4;
+
+                for (let k = 0; k < 5; k++) {
+                    let p = new Particle(
+                        x + random(-3, 3),
+                        y + random(-3, 3),
+                        random(1, 15)
+                    );
+
+                    p.setVelocity(
+                        random(-1, 1) * 0.1,
+                        random(-1, 1) * 0.1
+                    );
+
+                    particles.push(p);
+                }
+            }
+        }
+    }
 }
 
 
 // Called when mouse button is pressed
 function mousePressed() {
+
+    clicks++;
+    if (clicks === maxClicks) {
+        cloth.inkWash();
+        waterDrop1.play();
+        waterDrop2.play();
+    }
 
     // Clear existing drag constraints
     clearDragConstraints();
@@ -565,7 +637,7 @@ function clockWentThrough(letterX, letterY) {
     d1 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, longHandX, longHandY);
     d2 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, shortHandX, shortHandY);
 
-    if (d1 < 6 || d2 < 5) {
+    if (d1 < 10 || d2 < 10) {
         return true;
     } else {
         return false;
@@ -586,4 +658,107 @@ function pointToLineDistance(px, py, x1, y1, x2, y2) {
     let closestY = y1 + t * dy;
 
     return dist(px, py, closestX, closestY);
+}
+
+
+class Particle {
+    constructor(x, y, r = 10) {
+        this.pos = createVector(x, y);
+        this.vel = createVector();
+        this.acc = createVector();
+        //
+        this.rad = r;
+        this.mass = this.rad / 10;
+        //
+        this.r = 0;
+        this.g = 0;
+        this.b = 0;
+        //
+        this.lifespan = 1.0; // 100%
+        this.lifeReduction = random(0.01, 0.03);//the fading speed of particles
+        this.isDone = false;
+        //
+        return this;
+    }
+    update() {
+        this.updatePosition();
+        this.updateLifespan();
+        this.adjustVelocity(-0.05);
+    }
+    display() {
+        push();
+        noStroke();
+        fill(this.r, this.g, this.b, 255 * this.lifespan);
+        circle(this.pos.x, this.pos.y, this.rad * 2 * this.lifespan);
+        pop();
+    }
+    setVelocity(x, y) {
+        this.vel = createVector(x, y);
+        return this;
+    }
+    setRadius(r) {
+        this.rad = r;
+        this.mass = this.rad / 10;
+        return this;
+    }
+    updatePosition() {
+        this.vel.add(this.acc);
+        this.pos.add(this.vel);
+        this.acc.mult(0);
+    }
+    updateLifespan() {
+        this.lifespan -= this.lifeReduction;
+        if (this.lifespan < 0) {
+            this.lifespan = 0;
+            this.isDone = true;
+        }
+    }
+    applyForce(f) {
+        if (this.mass <= 0) {
+            console.log("Wrong mass!");
+            return;
+        }
+        let force = p5.Vector.div(f, this.mass);
+        this.acc.add(force); // force accumulation
+    }
+    adjustVelocity(amount) {
+        //Coefficient of Restitution
+        this.vel.mult(1 + amount);
+    }
+    bounce() {
+        if (this.pos.x < 0) {
+            this.pos.x = 0; // ***
+            this.vel.x *= -1;
+        } else if (this.pos.x > width) {
+            this.pos.x = width;
+            this.vel.x *= -1;
+        }
+        if (this.pos.y < 0) {
+            this.pos.y = 0;
+            this.vel.y *= -1;
+        } else if (this.pos.y > height) {
+            this.pos.y = height;
+            this.vel.y *= -1;
+        }
+    }
+    reappear() {
+        if (this.pos.x < 0) {
+            this.pos.x = width;
+        } else if (this.pos.x > width) {
+            this.pos.x = 0;
+        }
+        if (this.pos.y < 0) {
+            this.pos.y = height;
+        } else if (this.pos.y > height) {
+            this.pos.y = 0;
+        }
+    }
+    checkEdges() {
+        if (this.pos.x < 0 || this.pos.x > width) {
+            this.isDone = true;
+        }
+        if (this.pos.y < 0 || this.pos.y > height) {
+            this.isDone = true;
+        }
+    }
 }

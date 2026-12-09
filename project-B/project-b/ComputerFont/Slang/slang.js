@@ -41,8 +41,8 @@ let lastMousePos = { x: 0, y: 0 };
 let initialGrabOffsets = new Map();
 
 // Global variables for the clock
-let longHand = 300;
-let shortHand = 150;
+let longHand = 200;
+let shortHand = 130;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
 let shortHandSpeed = 0.004;
@@ -160,7 +160,7 @@ let dropingParticle = [];
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;

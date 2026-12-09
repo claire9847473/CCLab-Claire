@@ -3,8 +3,8 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 55,
-    COLS: 80,
+    ROWS: 45,
+    COLS: 65,
     PARTICLE_SIZE: 4,
     SPACING: 10,
     STIFFNESS: 0.9,
@@ -57,7 +57,7 @@ let russianSheet;
 let hindiSheet;
 
 // Global variables for the clock
-let longHand = 200;
+let longHand = 180;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
@@ -69,7 +69,7 @@ let longHandSpeed = 70;
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
@@ -84,13 +84,9 @@ async function setup() {
     // hindiSheet = await loadImage("assets/images/hindiLetters.jpg");
 
 
-    // Calculate cloth dimensions
-    const clothWidth = width * 2 / 3;
-    const clothHeight = height * 2 / 3;
-
     // Position cloth at the centre
-    const clothX = width / 2 - clothWidth / 2;
-    const clothY = height / 2 - clothHeight / 2;
+    const clothX = width * 0.18;
+    const clothY = height * 0.14;
 
     // Create cloths
     // emojiCloth = new Cloth(
@@ -653,7 +649,7 @@ function clockWentThrough(letterX, letterY) {
     d1 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, longHandX, longHandY);
     d2 = pointToLineDistance(letterX, letterY, clockCentreX, clockCentreY, shortHandX, shortHandY);
 
-    if (d1 < 5 || d2 < 5) {
+    if (d1 < 6 || d2 < 5) {
         return true;
     } else {
         return false;

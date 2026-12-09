@@ -3,10 +3,10 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 40,
-    COLS: 70,
+    ROWS: 27,
+    COLS: 38,
     PARTICLE_SIZE: 4,
-    SPACING: 16,
+    SPACING: 20,
     STIFFNESS: 0.9,
     GRAVITY: 0,
     FRICTION: 0.01,
@@ -47,17 +47,17 @@ let nvshuSheet;
 let croppedImages = [];
 
 // Global variables for the clock
-let longHand = 200;
+let longHand = 180;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.006;
+let longHandSpeed = 85;
 
 
 // p5.js setup function
 async function setup() {
-    createCanvas(800, 600);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
@@ -69,13 +69,9 @@ async function setup() {
         makeWhiteTransparent(img);
     }
 
-    // Calculate cloth dimensions
-    const clothWidth = width / sheetsNum;
-    const clothHeight = height;
-
-    // Position cloth at (0,0)
-    const clothX = 0;
-    const clothY = 0;
+    // Position the cloth
+    const clothX = width * 0.13;
+    const clothY = height * 0.1;
 
     // Create cloth
 

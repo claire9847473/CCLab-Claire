@@ -3,8 +3,8 @@ const { Engine, Bodies, Composite, Constraint, Vector, Body } = Matter;
 
 // Configuration object for cloth properties
 const CLOTH_CONFIG = {
-    ROWS: 70,
-    COLS: 100,
+    ROWS: 50,
+    COLS: 70,
     PARTICLE_SIZE: 4,
     SPACING: 8,
     STIFFNESS: 0.3,
@@ -46,28 +46,28 @@ let lastMousePos = { x: 0, y: 0 };
 let initialGrabOffsets = new Map();
 
 // Global variables for the clock
-let longHand = 200;
+let longHand = 170;
 let shortHand = 100;
 let angle1 = - Math.PI / 2;
 let angle2 = 0;
-let shortHandSpeed = 0.01;
-let longHandSpeed = 40;
+let shortHandSpeed = 0.006;
+let longHandSpeed = 80;
 
+var clicks = 0;
+let maxClicks = 5;
+let fadingParticle = [];
+let done = [];
 
 // p5.js setup function
 async function setup() {
-    createCanvas(1180, 760);
+    createCanvas(1000, 600);
 
     engine = Engine.create();
     engine.gravity.y = CLOTH_CONFIG.GRAVITY;
 
-    // Calculate cloth dimensions
-    const clothWidth = width * 2 / 3;
-    const clothHeight = height * 2 / 3;
-
     // Position cloth at the centre
-    const clothX = width / 2 - clothWidth / 2;
-    const clothY = height / 2 - clothHeight / 2;
+    const clothX = width * 0.22;
+    const clothY = height * 0.15;
 
     // Create cloth
 
@@ -81,14 +81,40 @@ async function setup() {
 
 }
 
+let transparency = 255;
+
 // p5.js draw function
 function draw() {
     background(255);
 
     Engine.update(engine);
 
-    // Draw the cloths
-    cloth.display();
+    // Draw the cloth
+    if (clicks < maxClicks) {
+        cloth.display();
+    } else {
+        for (let fp of fadingParticle) {
+            let fadingSpeed = fp.fs;
+            transparency -= fadingSpeed;
+            fill(0, transparency);
+            text(fp.letter, fp.x, fp.y);
+
+            if (transparency <= 0 && !fp.finished) {
+                done.push("y");
+                fp.finished = true;
+            }
+
+            // After all particles exit
+            if (done.length >= 800 && done.length > 0) {
+                background(0);
+                fill(255);
+                textSize(32);
+                textAlign(CENTER, CENTER);
+                text("Why so many SILENT letters ? ", width / 2, height / 2)
+            }
+
+        }
+    }
 
     // Check keyboard inputs for wind forces
     if (keyIsDown(RIGHT_ARROW)) {
@@ -328,11 +354,41 @@ class Cloth {
             }
         }
     }
+
+    fadeaway() {
+        for (let i = 0; i < this.cols - 1; i++) {
+            for (let j = 0; j < this.rows - 1; j++) {
+
+                let p1 = this.particles[i][j].position;
+                let p2 = this.particles[i + 1][j].position;
+                let p3 = this.particles[i + 1][j + 1].position;
+                let p4 = this.particles[i][j + 1].position;
+
+                // Calculate center of each cell
+                let x = (p1.x + p2.x + p3.x + p4.x) / 4;
+                let y = (p1.y + p2.y + p3.y + p4.y) / 4;
+
+                // Generate a random letter for each cell
+                let index = (i * (this.rows - 1) + j);
+                let letter = this.letters[this.randomLetters[index]];
+
+                let fs = random(0.0001, 0.005);
+
+                fadingParticle.push({ letter: letter, x: x, y: y, fs: fs });
+
+            }
+        }
+    }
 }
 
 
 // Called when mouse button is pressed
 function mousePressed() {
+
+    clicks++;
+    if (clicks === maxClicks) {
+        cloth.fadeaway();
+    }
 
     // Clear existing drag constraints
     clearDragConstraints();

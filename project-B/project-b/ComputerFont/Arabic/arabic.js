@@ -70,8 +70,8 @@ async function setup() {
 
 
     // Position cloth at the centre
-    const clothX = width * 0.14;
-    const clothY = height * 0.14;
+    const clothX = width * 0.15;
+    const clothY = height * 0.12;
 
     // Create cloth
 
@@ -92,7 +92,7 @@ async function setup() {
 
 // p5.js draw function
 function draw() {
-    background(0, 100);
+    background(0, 50);
     Engine.update(engine);
 
 
@@ -125,7 +125,7 @@ function draw() {
             }
 
             // After all particles exit
-            if (done.length >= 650 && done.length > 0) {
+            if (done.length >= 600 && done.length > 0) {
                 background(0);
                 fill(255);
                 textSize(30);
